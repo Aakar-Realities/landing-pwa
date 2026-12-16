@@ -1,5 +1,4 @@
 /// <reference lib="webworker" />
-import { clientsClaim } from "workbox-core";
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from "workbox-precaching";
 import { NavigationRoute, registerRoute } from "workbox-routing";
 import { CacheFirst, StaleWhileRevalidate } from "workbox-strategies";
@@ -11,7 +10,22 @@ const TASK_APP_URL = (
 ).replace(/\/$/, "");
 
 self.skipWaiting();
-clientsClaim();
+
+// Open windows (including the installed app) keep running the old cached page after an
+// update, so reload them once the new version takes over. Skipped on first install.
+let isUpdate = false;
+self.addEventListener("install", () => {
+  isUpdate = Boolean(self.registration.active);
+});
+
+async function takeOverClients() {
+  await self.clients.claim();
+  if (!isUpdate) return;
+  const windows = await self.clients.matchAll({ type: "window" });
+  // Not awaited: the reloads can't finish until this activate event does.
+  windows.forEach((client) => client.navigate(client.url).catch(() => {}));
+}
+self.addEventListener("activate", (event) => event.waitUntil(takeOverClients()));
 
 precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();

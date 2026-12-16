@@ -84,7 +84,7 @@ const tools = [
   {
     name: "MOM Creator",
     description: "Generate structured Minutes of Meeting with action items and export ready PDF.",
-    url: "https://samvadini-mom-creator-ij2i.vercel.app",
+    url: "https://mom.aconsultancy.marketing/",
     visual: "mom",
     image: "/images/tools/mom.webp",
     tag: "Meeting Records",
